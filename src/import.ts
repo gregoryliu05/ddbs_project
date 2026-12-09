@@ -12,6 +12,7 @@ export async function importDirectory(c:Coordinator,dir:string) {
   const fingerprint = hash.digest('hex');
   const state = await c.state();
   const previous = typeof state.job === 'string' ? JSON.parse(state.job) : state.job;
+  if (previous?.mutated) throw new AppError('Dataset modified after import; use a fresh database for another import');
   if (previous?.fingerprint && previous.fingerprint !== fingerprint) throw new AppError('Different dataset: import into a fresh database');
   if (!previous?.fingerprint) for (const site of [0,1]) for (const kind of ['users','articles','reads']) {
     if (Number((await c.db.rows(site,`SELECT COUNT(*) AS n FROM \`${kind}\``))[0].n)) throw new AppError('Import requires empty tables or the same import manifest');

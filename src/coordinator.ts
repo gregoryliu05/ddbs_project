@@ -45,9 +45,12 @@ export class Coordinator {
     if (Number(r[0].owner) !== this.lockId) throw new AppError('Coordinator ownership lost; restart and repair',503);
   }
   async state() { return (await this.db.rows(1,'SELECT * FROM control WHERE id=1'))[0]; }
-  async ready() {
+  async ready(allowImport = false) {
     await this.owned();
-    if ((await this.state()).intent) throw new AppError('Incomplete operation: run repair before querying or writing',503);
+    const state = await this.state();
+    if (state.intent) throw new AppError('Incomplete operation: run repair before querying or writing',503);
+    const job = typeof state.job === 'string' ? JSON.parse(state.job) : state.job;
+    if (!allowImport && job?.type === 'import' && job.status !== 'complete') throw new AppError('Incomplete import: resume the same dataset before querying or writing',503);
   }
   async dirty() { await this.db.execute(1,'UPDATE control SET dirty=TRUE WHERE id=1'); }
   async find(kind: Kind, key: string, value: string): Promise<{site:number;row:Row} | undefined> {
@@ -105,6 +108,7 @@ export class Coordinator {
       }
       const site = await this.destination(kind,row);
       await this.dirty();
+      await this.db.execute(1,"UPDATE control SET job=IF(job IS NULL,NULL,JSON_SET(job,'$.mutated',TRUE)) WHERE id=1");
       const intent: Intent = {kind,row,oldSite:existing?.site ?? site};
       await this.db.execute(1,'UPDATE control SET intent=? WHERE id=1',[JSON.stringify(intent)]);
       await this.apply(intent);
@@ -134,7 +138,7 @@ export class Coordinator {
     for (const {aid} of replicas) if (!valid.has(aid)) await this.db.execute(0,'DELETE FROM articles WHERE aid=?',[aid]);
     return {repaired:true};
   }); }
-  importDirectory(path:string) { return this.gate.write(async()=>{await this.ready();return importDirectory(this,path);}); }
+  importDirectory(path:string) { return this.gate.write(async()=>{await this.ready(true);return importDirectory(this,path);}); }
   list(kind:Kind,filters:Filters) { return this.gate.read(async()=>{await this.ready();return list(this,kind,filters);}); }
   detail(aid:string) { return this.gate.read(async()=>{await this.ready();return detail(this,aid);}); }
   async status() {

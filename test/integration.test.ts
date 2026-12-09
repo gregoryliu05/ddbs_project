@@ -61,5 +61,10 @@ test('two-site placement, reads, mutation and interrupted-operation recovery', {
       await c.repair(); await c.repair();
       assert.equal((await c.db.rows(0,"SELECT * FROM articles WHERE aid='9'")).length,1);
     });
+    await t.test('failed imports cannot be queried as a complete dataset',async()=>{
+      await c.db.execute(1,'UPDATE control SET job=? WHERE id=1',[JSON.stringify({type:'import',status:'failed',fingerprint:'test'})]);
+      await assert.rejects(c.list('users',{}),/import/i);
+      await c.db.execute(1,'UPDATE control SET job=NULL WHERE id=1');
+    });
   } finally { await c.close(); await rm(dir,{recursive:true,force:true}); }
 });

@@ -5,7 +5,7 @@ export type Filters = Record<string,string | undefined>;
 export async function list(c:Coordinator,kind:Kind,f:Filters) {
   const limit=integer(f.limit ?? 25,'limit',100),offset=integer(f.offset ?? 0,'offset',10000);
   if(!limit)throw new AppError('limit must be positive');
-  const allowed=['limit','offset','id','uid','aid','region','category','name','title','from','to'];
+  const allowed=['limit','offset','id','from','to',...(kind==='users'?['uid','region','name']:kind==='articles'?['aid','category','title']:['uid','aid'])];
   for(const key of Object.keys(f))if(!allowed.includes(key))throw new AppError(`Unknown filter: ${key}`);
   const where:string[]=[],args:unknown[]=[];
   const exact=kind==='users'?['id','uid','region']:kind==='articles'?['id','aid','category']:['id','uid','aid'];
@@ -36,6 +36,8 @@ export async function list(c:Coordinator,kind:Kind,f:Filters) {
 export async function detail(c:Coordinator,aid:string){
   const result=await c.find('articles','aid',aid);if(!result)throw new AppError('Article not found',404);
   const state=await c.state();
-  const stats=state.dirty?null:(await c.db.rows(1,'SELECT * FROM be_read WHERE aid=?',[aid]))[0];
-  return {article:result.row,statistics:stats?unpack(stats):null,refreshRequired:Boolean(state.dirty)};
+  const local=(await c.db.rows(0,'SELECT generation FROM control WHERE id=1'))[0];
+  const dirty=Boolean(state.dirty)||!state.generation||state.generation!==local.generation;
+  const stats=dirty?null:(await c.db.rows(1,'SELECT * FROM be_read WHERE aid=?',[aid]))[0];
+  return {article:result.row,statistics:stats?unpack(stats):null,refreshRequired:dirty};
 }

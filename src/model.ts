@@ -12,7 +12,7 @@ export const fields: Record<Kind, string[]> = {
   reads: ['id','timestamp','uid','aid','readTimeLength','agreeOrNot','commentOrNot','commentDetail','shareOrNot'],
 };
 export function kindOf(value: string): Kind {
-  if (!(value in fields)) throw new AppError('Unknown table');
+  if (!Object.hasOwn(fields,value)) throw new AppError('Unknown table');
   return value as Kind;
 }
 export function integer(value: unknown, name: string, max = Number.MAX_SAFE_INTEGER): number {
@@ -39,7 +39,8 @@ export function normalize(kind: Kind, input: Record<string, unknown>): Row {
       const names = Array.isArray(value) ? value : String(value).split(',').filter(Boolean);
       result[key] = names.map(mediaName);
     } else {
-      if (typeof value !== 'string' || value.length > 10000) throw new AppError(`Invalid text field: ${key}`);
+      const maxLength=['abstract','articleTags','authors','preferTags','commentDetail'].includes(key)?10000:key==='title'?512:['gender','region'].includes(key)?32:key==='language'?32:255;
+      if (typeof value !== 'string' || value.length > maxLength) throw new AppError(`Invalid text field: ${key}`);
       if (['uid','aid'].includes(key) && !/^\d{1,18}$/.test(value)) throw new AppError(`Invalid ${key}`);
       if (key === 'id' && !/^[a-zA-Z0-9_-]{1,64}$/.test(value)) throw new AppError('Invalid id');
       result[key] = ['text','video'].includes(key) ? mediaName(value) : value;

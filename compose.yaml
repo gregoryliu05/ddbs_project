@@ -18,6 +18,59 @@ services:
     <<: *database
     ports: ["127.0.0.1:13307:3306"]
     volumes: [db2:/var/lib/mysql]
+  namenode:
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: namenode
+    user: "0:0"
+    entrypoint: [bash, /etc/ddbs/hdfs-entrypoint.sh]
+    command: [namenode]
+    volumes: ["./infra:/etc/ddbs:ro", "namenode:/data"]
+    ports: ["127.0.0.1:19870:9870"]
+    healthcheck:
+      test: [CMD-SHELL, "curl -fsS http://localhost:9870/jmx >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+  datanode1: &datanode
+    image: apache/hadoop:3.4.1
+    platform: linux/amd64
+    hostname: datanode1
+    user: "0:0"
+    entrypoint: [bash, /etc/ddbs/hdfs-entrypoint.sh]
+    command: [datanode]
+    depends_on:
+      namenode: { condition: service_healthy }
+    volumes: ["./infra:/etc/ddbs:ro", "datanode1:/data"]
+    ports: ["127.0.0.1:19864:9864"]
+  datanode2:
+    <<: *datanode
+    hostname: datanode2
+    volumes: ["./infra:/etc/ddbs:ro", "datanode2:/data"]
+    ports: ["127.0.0.1:19865:9864"]
+  app:
+    build: .
+    profiles: [app]
+    environment:
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      DB1_HOST: db1
+      DB1_PORT: 3306
+      DB2_HOST: db2
+      DB2_PORT: 3306
+      HOST: 0.0.0.0
+      PORT: 3000
+      HDFS_URL: http://namenode:9870
+      HDFS_REDIRECT_MAP: '{"datanode1:9864":"datanode1:9864","datanode2:9864":"datanode2:9864"}'
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on:
+      db1: { condition: service_healthy }
+      db2: { condition: service_healthy }
+      namenode: { condition: service_healthy }
 volumes:
   db1:
   db2:
+  namenode:
+  datanode1:
+  datanode2:

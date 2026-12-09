@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><title>DDBS | Database console</title>
+  <link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview"><span class="brand-icon" aria-hidden="true">▦</span> DDBS<span class="brand-sub">Distributed article database</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#overview">Overview</a><a href="#users">Users</a><a href="#articles">Articles</a>
+      <a href="#reads">Reading history</a><a href="#rankings">Popular articles</a><a href="#operations">Operations</a>
+    </nav>
+    <div class="sidebar-note"><strong>Two sites. One dataset.</strong><p>Beijing and Hong Kong partitions, with shared science articles.</p></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><span>Database console</span><span id="connection" role="status">Connecting…</span></header>
+    <main id="content" tabindex="-1"><p>Loading database status…</p></main>
+    <footer>Distributed Database Systems <span>All dates and ranking periods use UTC.</span></footer>
+  </div>
+  <dialog id="editor" aria-labelledby="editor-title"><form id="editor-form"><header><h2 id="editor-title">Edit record</h2><button type="button" id="close-editor" aria-label="Close editor">×</button></header><div id="editor-fields" class="field-grid"></div><p id="editor-error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel-editor">Cancel</button><button type="submit" class="primary">Save record</button></div></form></dialog>
+</body>
+</html>

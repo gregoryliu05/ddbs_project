@@ -10,7 +10,7 @@ test('normalizes source types and both Hong Kong spellings', () => {
   assert.equal((normalize('users', { ...user, region: 'Hong Kong' }) as User).region, 'Hong Kong');
 });
 test('rejects invalid numeric values, regions, fields and unsafe IDs', () => {
-  for (const patch of [{ region: 'London' }, { timestamp: 'NaN' }, { obtainedCredits: -1 }, { uid: '../1' }, { unexpected: 'x' }]) {
+  for (const patch of [{ region: 'London' }, { timestamp: 'NaN' }, { obtainedCredits: -1 }, { uid: '../1' }, { unexpected: 'x' }, {name:'x'.repeat(256)}]) {
     assert.throws(() => normalize('users', { ...user, ...patch }));
   }
 });

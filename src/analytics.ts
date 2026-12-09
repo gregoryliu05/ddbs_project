@@ -24,7 +24,7 @@ export async function rebuild(c:Coordinator) {
     const prior=await c.state();
     const importJob=typeof prior.job==='string'?JSON.parse(prior.job):prior.job;
     // Preserve import identity separately inside job metadata for resumable imports.
-    const job={type:'rebuild',status:'running',startedAt:new Date().toISOString(),generation,fingerprint:importJob?.fingerprint,counts:importJob?.counts};
+    const job={type:'rebuild',status:'running',startedAt:new Date().toISOString(),generation,fingerprint:importJob?.fingerprint,counts:importJob?.counts,mutated:importJob?.mutated};
     const save=()=>c.db.execute(1,'UPDATE control SET job=? WHERE id=1',[JSON.stringify(job)]);
     await save();
     try {
