@@ -15,7 +15,7 @@ function nextPeriod(start:number,g:Granularity) {
   const date=new Date(start);date.setUTCMonth(date.getUTCMonth()+1);return date.getTime();
 }
 async function insertDerived(c:Coordinator,site:number,table:string,cols:string[],rows:unknown[][]) {
-  if(rows.length)await c.db.pools[site].query(`INSERT INTO \`${table}\` (${cols.map(x=>'`'+x+'`').join(',')}) VALUES ?`,[rows]);
+  if(rows.length)await c.db.write(site,`INSERT INTO \`${table}\` (${cols.map(x=>'`'+x+'`').join(',')}) VALUES ?`,[rows]);
 }
 export async function rebuild(c:Coordinator) {
   return c.gate.write(async()=>{
@@ -29,8 +29,8 @@ export async function rebuild(c:Coordinator) {
     await save();
     try {
       for(const site of [0,1])for(const table of ['be_read','popular_rank']){
-        await c.db.execute(site,`CREATE TABLE IF NOT EXISTS ${table}_stage LIKE ${table}`);
-        await c.db.execute(site,`TRUNCATE TABLE ${table}_stage`);
+        await c.db.execute(site,`DROP TABLE IF EXISTS ${table}_stage`);
+        await c.db.execute(site,`CREATE TABLE ${table}_stage LIKE ${table}`);
       }
       let last='';let articleCount=0;
       for(;;){
@@ -52,11 +52,12 @@ export async function rebuild(c:Coordinator) {
         await insertDerived(c,0,'be_read_stage',cols,rows.filter((_,i)=>articles[i].category==='science'));
         articleCount+=articles.length;last=articles.at(-1)!.aid;
       }
-      const ranges=await Promise.all([0,1].map(site=>c.db.rows(site,'SELECT MIN(timestamp) AS lo,MAX(timestamp) AS hi FROM `reads`')));
-      const lows=ranges.flat().map(x=>x.lo).filter(x=>x!==null).map(Number),highs=ranges.flat().map(x=>x.hi).filter(x=>x!==null).map(Number);
       let periods=0;
-      if(lows.length)for(const g of ['daily','weekly','monthly'] as Granularity[]){
-        for(let start=periodStart(Math.min(...lows),g);start<=Math.max(...highs);start=nextPeriod(start,g)){
+      for(const g of ['daily','weekly','monthly'] as Granularity[]){
+        const expression=g==='daily'?'FLOOR(timestamp/86400000)*86400000':g==='weekly'?'FLOOR((timestamp+259200000)/604800000)*604800000-259200000':"TIMESTAMPDIFF(SECOND,'1970-01-01',DATE_FORMAT(TIMESTAMPADD(SECOND,FLOOR(timestamp/1000),'1970-01-01'),'%Y-%m-01'))*1000";
+        const occupied=new Set<number>();
+        for(const site of [0,1])for(const r of await c.db.rows(site,`SELECT DISTINCT ${expression} AS start FROM \`reads\``))occupied.add(Number(r.start));
+        for(const start of [...occupied].sort((a,b)=>a-b)){
           const counts=new Map<string,number>();
           for(const site of [0,1])for(const r of await c.db.rows(site,'SELECT aid,COUNT(*) AS n FROM `reads` WHERE timestamp>=? AND timestamp<? GROUP BY aid',[start,nextPeriod(start,g)]))counts.set(r.aid,(counts.get(r.aid)??0)+Number(r.n));
           const top=[...counts].sort((a,b)=>b[1]-a[1]||numericIdCompare(a[0],b[0])).slice(0,5).map(x=>x[0]);

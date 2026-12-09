@@ -18,6 +18,7 @@ test('global aggregates, distinct readers, historical windows, and dirty generat
     for(const u of fixture.users)await put(c.db,u.region==='Beijing'?0:1,'users',[normalize('users',u)]);
     for(const a of fixture.articles){await put(c.db,1,'articles',[normalize('articles',a)]);if(a.category==='science')await put(c.db,0,'articles',[normalize('articles',a)]);}
     for(const r of fixture.reads)await put(c.db,r.uid==='2'?1:0,'reads',[normalize('reads',r)]);
+    await c.reloadDirectory();
     await assert.rejects(rankings(c,'daily',periodStart(Number(fixture.reads[0].timestamp),'daily')),/refresh/i);
     await rebuild(c);
     const stats=(await c.db.rows(1,"SELECT * FROM be_read WHERE aid='2'"))[0];
@@ -44,5 +45,12 @@ test('global aggregates, distinct readers, historical windows, and dirty generat
     await c.db.execute(0,"UPDATE control SET generation='interrupted' WHERE id=1");
     await assert.rejects(rankings(c,'daily',periodStart(Number(fixture.reads[0].timestamp),'daily')),/generation|refresh/i);
     await rebuild(c);
+    await c.insert('reads',{...fixture.reads[0],id:'rEpoch',timestamp:'0'});
+    await c.insert('reads',{...fixture.reads[0],id:'rFuture',timestamp:String(Date.parse('2026-12-31T12:00:00Z'))});
+    let calls=0;const original=c.db.rows.bind(c.db);
+    c.db.rows=async(...args:Parameters<typeof original>)=>{if(++calls>500)throw new Error('Rebuild must group only occupied windows');return original(...args);};
+    await rebuild(c);
+    assert.ok(calls<500);
+    assert.equal((await rankings(c,'weekly',0)).articles.length,1);
   } finally {await c.close();}
 });

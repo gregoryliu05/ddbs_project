@@ -28,20 +28,19 @@ export function createApp(c:Coordinator){
   app.get('/api/status',async(_req,res)=>res.json({...await c.status(),hdfs:await media.status(),operation,requests:{...metrics,meanMs:metrics.requests?metrics.totalMs/metrics.requests:0}}));
   app.get('/api/tables/:kind',async(req,res)=>res.json(await c.list(kindOf(String(req.params.kind)),filters(req))));
   app.get('/api/articles/:aid',async(req,res)=>res.json(await c.detail(String(req.params.aid))));
+  app.get('/api/media-location/:aid/:file',async(req,res)=>{
+    const aid=String(req.params.aid),file=String(req.params.file),{article}=await c.detail(aid);
+    if(![article.text,...article.image as string[],article.video,String(article.video).replace(/\.flv$/i,'.mp4')].includes(file))throw new AppError('Unreferenced media',404);
+    res.json(await media.locations(mediaPath(aid,file)));
+  });
   app.get('/api/rankings',async(req,res)=>{const f=filters(req);res.json(await rankings(c,granularityOf(f.granularity||'daily'),f.period?integer(f.period,'period'):undefined));});
   app.post('/api/tables/:kind',async(req,res)=>{
     const kind=kindOf(String(req.params.kind));
     const row=normalize(kind,req.body);
-    if(kind==='articles')for(const file of [row.text,...row.image as string[],row.video].filter(Boolean))await media.stat(mediaPath(String(row.aid),String(file)));
     res.status(201).json(await c.insert(kind,row));
   });
   app.patch('/api/tables/:kind/:id',async(req,res)=>{
     const kind=kindOf(String(req.params.kind));
-    if(kind==='articles'&&['text','image','video'].some(key=>key in req.body)){
-      const found=await c.find(kind,'id',String(req.params.id));if(!found)throw new AppError('Article not found',404);
-      const row=normalize(kind,{...found.row,...req.body});
-      for(const file of [row.text,...row.image as string[],row.video].filter(Boolean))await media.stat(mediaPath(String(row.aid),String(file)));
-    }
     res.json(await c.update(kind,String(req.params.id),req.body));
   });
   app.post('/api/operations/:action',(req,res)=>{

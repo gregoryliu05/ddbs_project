@@ -10,7 +10,7 @@ import { join } from 'node:path';
 test('two-site placement, reads, mutation and interrupted-operation recovery', {skip:!process.env.INTEGRATION}, async t => {
   const conf = config();
   assert.match(String(conf.sites[0].database), /_test$/, 'Integration checks require a dedicated _test database');
-  const c = await Coordinator.open(conf);
+  const c = await Coordinator.open(conf,async()=>{});
   const dir = await mkdtemp(join(tmpdir(),'ddbs-fixture-'));
   try {
     for (const site of [0,1]) {
@@ -30,7 +30,11 @@ test('two-site placement, reads, mutation and interrupted-operation recovery', {
     await t.test('reads can join remote technology details without duplicate articles',async()=>{
       const result = await c.list('reads',{uid:'1',aid:'2'});
       assert.equal(result.total,2); assert.equal(result.rows[0].articleTitle,'Article 2');
+      assert.deepEqual(result.sites,[1,2]);
       assert.equal((await c.list('users',{region:'HongKong'})).total,1);
+      const original=c.db.rows.bind(c.db),contacted:number[]=[];
+      c.db.rows=async(...args:Parameters<typeof original>)=>{contacted.push(args[0]);return original(...args);};
+      try{await c.list('reads',{uid:'2'});assert.ok(contacted.every(site=>site===1));}finally{c.db.rows=original;}
     });
     await t.test('rejects invalid references and duplicate logical IDs',async()=>{
       await assert.rejects(c.insert('reads',read(50,99,2)),/user/i);
@@ -65,6 +69,29 @@ test('two-site placement, reads, mutation and interrupted-operation recovery', {
       await c.db.execute(1,'UPDATE control SET job=? WHERE id=1',[JSON.stringify({type:'import',status:'failed',fingerprint:'test'})]);
       await assert.rejects(c.list('users',{}),/import/i);
       await c.db.execute(1,'UPDATE control SET job=NULL WHERE id=1');
+    });
+    await t.test('identifiers differing by case remain distinct across storage and lookups',async()=>{
+      await c.insert('reads',{...read(100,3,2),id:'CaseRead'});
+      await c.insert('reads',{...read(101,3,2),id:'caseread'});
+      assert.equal((await c.list('reads',{id:'CaseRead'})).total,1);
+      assert.equal((await c.list('reads',{id:'caseread'})).total,1);
+    });
+    await t.test('monitoring caches expensive counts and marks unavailable totals as unknown',async()=>{
+      const original=c.db.rows.bind(c.db);let counts=0;
+      c.db.rows=async(...args:Parameters<typeof original>)=>{if(args[1].startsWith('SELECT COUNT(*)'))counts++;return original(...args);};
+      const first=await c.status(),second=await c.status();
+      assert.ok(counts<=10);assert.ok(second.logicalTotals);assert.ok(first.sites.every(s=>s.online));
+      c.db.rows=async(...args:Parameters<typeof original>)=>{if(args[0]===0)throw new Error('site offline');return original(...args);};
+      try{const unavailable=await c.status();assert.equal(unavailable.sites[0].online,false);assert.equal(unavailable.sites[0].counts,undefined);assert.equal(unavailable.logicalTotals,null);}finally{c.db.rows=original;}
+    });
+    await t.test('losing one ownership session cannot permit replacement during an in-flight owner',async()=>{
+      const internal=c as unknown as {locks?:import('mysql2/promise').PoolConnection[];lock?:import('mysql2/promise').PoolConnection};
+      (internal.locks?.[1]??internal.lock)!.destroy();
+      let replacement:Coordinator|undefined;
+      try{replacement=await Coordinator.open(conf);assert.fail('Replacement must not acquire while the other site is still owned');}
+      catch(e){assert.match((e as Error).message,/coordinator/i);}
+      finally{await replacement?.close();}
+      await assert.rejects(c.insert('users',user(80)),/lost|closed|connection|repair/i);
     });
   } finally { await c.close(); await rm(dir,{recursive:true,force:true}); }
 });

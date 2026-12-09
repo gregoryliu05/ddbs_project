@@ -34,7 +34,7 @@ export function normalize(kind: Kind, input: Record<string, unknown>): Row {
     const value = data[key];
     if (value === undefined || value === null) throw new AppError(`Missing field: ${key}`);
     if (['timestamp','obtainedCredits','readTimeLength','agreeOrNot','commentOrNot','shareOrNot'].includes(key)) {
-      result[key] = integer(value,key,key.endsWith('OrNot') ? 1 : key === 'timestamp' ? 8640000000000000 : Number.MAX_SAFE_INTEGER);
+      result[key] = integer(value,key,key.endsWith('OrNot') ? 1 : key === 'timestamp' ? 253402300799999 : Number.MAX_SAFE_INTEGER);
     } else if (key === 'image') {
       const names = Array.isArray(value) ? value : String(value).split(',').filter(Boolean);
       result[key] = names.map(mediaName);
@@ -58,7 +58,7 @@ export function granularityOf(value: string): Granularity {
   return value as Granularity;
 }
 export function periodStart(timestamp: number, granularity: Granularity): number {
-  const d = new Date(integer(timestamp,'timestamp',8640000000000000));
+  const d = new Date(integer(timestamp,'timestamp',253402300799999));
   d.setUTCHours(0,0,0,0);
   if (granularity === 'weekly') d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
   if (granularity === 'monthly') d.setUTCDate(1);

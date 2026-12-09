@@ -1,8 +1,20 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {mediaPath,parseRange,MediaStore} from '../src/media.js';
+import {mediaPath,parseRange,MediaStore,validateArticleMedia,fetchHeaders} from '../src/media.js';
 import {createServer} from 'node:http';
 import {writeFile,unlink} from 'node:fs/promises';
+test('shared article validation requires the browser video rendition',async()=>{
+  const paths:string[]=[];
+  const row={aid:'1',text:'text.txt',image:['image.jpg'],video:'video.flv'};
+  await assert.rejects(validateArticleMedia({stat:async path=>{paths.push(path);if(path.endsWith('.mp4'))throw new Error('Missing rendition');return {length:1,type:'FILE',replication:2};}},row),/Missing rendition/);
+  assert.ok(paths.includes('/articles/article1/video.mp4'));
+});
+test('a response-header deadline does not abort a healthy slower body',async()=>{
+  const server=createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/plain'});res.flushHeaders();setTimeout(()=>res.end('complete'),80);});
+  await new Promise<void>(r=>server.listen(0,'127.0.0.1',r));
+  try{const response=await fetchHeaders(new URL(`http://127.0.0.1:${(server.address() as {port:number}).port}`),{method:'GET'},40);assert.equal(await response.text(),'complete');}
+  finally{await new Promise<void>(r=>server.close(()=>r()));}
+});
 test('media paths reject traversal and ranges honor inclusive endpoints',()=>{
   assert.equal(mediaPath('12','text_a12.txt'),'/articles/article12/text_a12.txt');
   assert.throws(()=>mediaPath('../12','text.txt'));
