@@ -1,0 +1,7 @@
+FROM --platform=linux/amd64 apache/hadoop:3.4.1 AS distribution
+FROM eclipse-temurin:11-jre-jammy
+ENV HADOOP_HOME=/opt/hadoop JAVA_HOME=/opt/java/openjdk
+ENV PATH=/opt/hadoop/bin:$PATH
+COPY --from=distribution /opt/hadoop /opt/hadoop
+RUN apt-get update && apt-get install -y --no-install-recommends curl bash \
+    && rm -rf /var/lib/apt/lists/* /opt/hadoop/lib/native

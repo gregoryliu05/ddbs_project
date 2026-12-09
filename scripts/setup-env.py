@@ -4,6 +4,6 @@ import secrets
 path = Path('.env')
 if path.exists():
     raise SystemExit('.env already exists; leaving it unchanged')
-path.write_text('DB_USER=ddbs\nDB_NAME=ddbs_test\nDB_PASSWORD=' + secrets.token_hex(24) + '\nDB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\nPORT=3000\n')
+path.write_text('DB_USER=ddbs\nDB_NAME=ddbs\nDB_PASSWORD=' + secrets.token_hex(24) + '\nDB_ROOT_PASSWORD=' + secrets.token_hex(24) + '\nPORT=3000\n')
 path.chmod(0o600)
-print('Created private .env. Initial database is ddbs_test for integration checks.')
+print('Created private .env. Integration checks use the separate ddbs_test database.')
