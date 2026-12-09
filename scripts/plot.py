@@ -26,3 +26,6 @@ for ax, keys, title in [
 fig.supxlabel('Median with observed min–max; local Docker deployment, warm queries', fontsize=9)
 fig.savefig('docs/results/query-and-load.png', dpi=180)
 fig.savefig('docs/results/query-and-load.svg')
+
+svg = Path("docs/results/query-and-load.svg")
+svg.write_text("\n".join(line.rstrip() for line in svg.read_text().splitlines()) + "\n")

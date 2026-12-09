@@ -5,7 +5,6 @@ dist/
 !.env.example
 data/
 artifacts/
-.superpowers/
 *.rar
 *.log
 .DS_Store

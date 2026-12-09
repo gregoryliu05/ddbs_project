@@ -1,0 +1,14 @@
+{
+  "type": "import",
+  "fingerprint": "1ff98cb8056707e9d9b0b334181f54aa86d5f114076a7ba28e73a2ab7f005302",
+  "counts": {
+    "users": 10000,
+    "articles": 10000,
+    "reads": 1000000
+  },
+  "status": "complete",
+  "startedAt": "2026-12-09T15:17:51.021Z",
+  "endedAt": "2026-12-09T15:18:01.784Z",
+  "elapsedSeconds": 10.763,
+  "measurement": "Idempotent repeat import of the unchanged complete source dataset; not an empty-table initial-load measurement."
+}

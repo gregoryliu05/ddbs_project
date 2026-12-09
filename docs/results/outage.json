@@ -1,0 +1,9 @@
+{
+  "unavailableSite": {
+    "site": 1,
+    "online": false,
+    "error": "Database unavailable"
+  },
+  "logicalTotals": null,
+  "dataQueryStatus": 503
+}

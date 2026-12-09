@@ -17,7 +17,7 @@ if Path('.env').exists():
             if any(word in key for word in ['PASSWORD', 'TOKEN', 'SECRET']) and value:
                 values.append(value.encode())
 for path in filter(None, paths):
-    if Path(path).name.startswith('.env') or path.startswith(('data/', 'node_modules/', 'docs/superpowers/')):
+    if Path(path).name.startswith('.env') or path.startswith(('data/', 'node_modules/')):
         raise SystemExit(f'Unexpected staged file: {path}')
     status = subprocess.run(['git','cat-file','-e',':'+path],capture_output=True)
     if status.returncode: continue
