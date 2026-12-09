@@ -7,6 +7,7 @@ import { put, type Coordinator } from './coordinator.js';
 const filenames:Record<Kind,string> = {users:'user.dat',articles:'article.dat',reads:'read.dat'};
 
 export async function importDirectory(c:Coordinator,dir:string) {
+  const started=Date.now();
   const hash = createHash('sha256');
   for (const file of Object.values(filenames)) for await (const chunk of createReadStream(join(dir,file))) hash.update(chunk);
   const fingerprint = hash.digest('hex');
@@ -20,7 +21,7 @@ export async function importDirectory(c:Coordinator,dir:string) {
   const counts:Record<string,number> = {};
   const regions = new Map<string,number>();
   const articles = new Set<string>();
-  const job = {type:'import',fingerprint,counts,status:'running',startedAt:new Date().toISOString()};
+  const job = {type:'import',fingerprint,counts,status:'running',startedAt:new Date(started).toISOString(),endedAt:null as string|null,elapsedSeconds:0};
   await c.dirty();
   const save = ()=>c.db.execute(1,'UPDATE control SET job=? WHERE id=1',[JSON.stringify(job)]);
   await save();
@@ -48,6 +49,6 @@ export async function importDirectory(c:Coordinator,dir:string) {
         await flush();
       } finally {lines.close();stream.destroy();}
     }
-    job.status='complete';await save();return job;
-  } catch(e) {job.status='failed';await save();throw e;}
+    job.status='complete';job.endedAt=new Date().toISOString();job.elapsedSeconds=(Date.now()-started)/1000;await save();return job;
+  } catch(e) {job.status='failed';job.endedAt=new Date().toISOString();job.elapsedSeconds=(Date.now()-started)/1000;await save();throw e;}
 }

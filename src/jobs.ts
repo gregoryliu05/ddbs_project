@@ -2,6 +2,15 @@
 import {writeFile,rename,rm} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {extname} from 'node:path';
+export async function retryNetwork<T>(work:()=>Promise<T>,delay=1000):Promise<T>{
+  for(let attempt=0;;attempt++){
+    try{return await work();}catch(e){
+      const transient=e instanceof TypeError||(e instanceof DOMException&&['TimeoutError','AbortError'].includes(e.name));
+      if(!transient||attempt>=2)throw e;
+      await new Promise(r=>setTimeout(r,delay*(attempt+1)));
+    }
+  }
+}
 export async function publishFile(path:string,produce:(temporary:string)=>Promise<void>){
   const temporary=path+'.'+randomUUID()+'.tmp'+extname(path);
   try{await produce(temporary);await rename(temporary,path);}finally{await rm(temporary,{force:true});}

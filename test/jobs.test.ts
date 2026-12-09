@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {runBounded,publishFile} from '../src/jobs.js';
+import {runBounded,publishFile,retryNetwork} from '../src/jobs.js';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -18,4 +18,9 @@ test('interrupted conversion never publishes partial output',async()=>{
     await assert.rejects(readFile(file));
     await publishFile(file,tmp=>writeFile(tmp,'complete'));assert.equal(await readFile(file,'utf8'),'complete');
   }finally{await rm(dir,{recursive:true,force:true});}
+});
+test('transient connection failures retry but checksum failures do not',async()=>{
+  let tries=0;
+  assert.equal(await retryNetwork(async()=>{if(++tries<3)throw new TypeError('fetch failed');return 'ok';},0),'ok');assert.equal(tries,3);
+  tries=0;await assert.rejects(retryNetwork(async()=>{tries++;throw new Error('Checksum mismatch');},0),/Checksum/);assert.equal(tries,1);
 });

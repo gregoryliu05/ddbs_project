@@ -41,7 +41,7 @@ function overview(s:Data){
 }
 function filterForm(kind:string){
   const filterFields=kind==='users'?['uid','name','region']:kind==='articles'?['aid','title','category']:['uid','aid'];
-  return `<form class="toolbar" id="filters">${filterFields.map(k=>`<label>${escape(labels[k]||k[0].toUpperCase()+k.slice(1))}${k==='region'?'<select name="region"><option value="">All regions</option><option>Beijing</option><option>Hong Kong</option></select>':k==='category'?'<select name="category"><option value="">All categories</option><option>science</option><option>technology</option></select>':`<input name="${k}" autocomplete="off">`}</label>`).join('')}<button class="primary">Apply filters</button><button type="reset">Reset</button></form>`;
+  return `<form class="toolbar" id="filters">${filterFields.map(k=>`<label>${escape(labels[k]||k[0].toUpperCase()+k.slice(1))}${k==='region'?'<select name="region"><option value="">All regions</option><option>Beijing</option><option>Hong Kong</option></select>':k==='category'?'<select name="category"><option value="">All categories</option><option>science</option><option>technology</option></select>':`<input name="${k}" autocomplete="off">`}</label>`).join('')}${kind==='reads'?'<label>From (UTC)<input type="datetime-local" name="from"></label><label>Before (UTC)<input type="datetime-local" name="to"></label>':''}<button class="primary">Apply filters</button><button type="reset">Reset</button></form>`;
 }
 async function tablePage(kind:string){
   const nav=++navigation;
@@ -51,7 +51,7 @@ async function tablePage(kind:string){
   const load=async()=>{
     const id=++requestId;
     const search=new URLSearchParams({limit:'25',offset:String(offset)});
-    for(const [k,v]of new FormData(form))if(v)search.set(k,String(v));
+    for(const [k,v]of new FormData(form))if(v)search.set(k,['from','to'].includes(k)?String(Date.parse(String(v)+'Z')):String(v));
     try{
       const data=await api(`tables/${kind}?${search}`);if(id!==requestId||nav!==navigation)return;
       const columns=kind==='users'?['uid','name','region','dept','language']:kind==='articles'?['aid','title','category','language']:['uid','userName','aid','articleTitle','readTimeLength','agreeOrNot'];

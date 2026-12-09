@@ -19,7 +19,7 @@ test('two-site placement, reads, mutation and interrupted-operation recovery', {
     }
     for (const [kind,file] of [['users','user.dat'],['articles','article.dat'],['reads','read.dat']] as const) await writeFile(join(dir,file),fixture[kind].map(x=>JSON.stringify(x)).join('\n'));
     await t.test('imports each partition and replica exactly once and can resume',async()=>{
-      await c.importDirectory(dir); await c.importDirectory(dir);
+      const job=await c.importDirectory(dir);assert.ok(job.elapsedSeconds>=0);assert.ok(job.endedAt);await c.importDirectory(dir);
       assert.equal((await c.db.rows(0,'SELECT * FROM users')).length,2);
       assert.equal((await c.db.rows(1,'SELECT * FROM users')).length,1);
       assert.equal((await c.db.rows(0,'SELECT * FROM articles')).length,4);
