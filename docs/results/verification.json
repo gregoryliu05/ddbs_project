@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-12-09T15:20:11.046Z",
+  "users": [
+    5957,
+    4043
+  ],
+  "articles": [
+    4500,
+    10000
+  ],
+  "reads": [
+    565705,
+    434295
+  ],
+  "articleAggregates": 10000,
+  "rankingWindows": 139,
+  "exactCounterAndUidListComparison": true,
+  "replicaComparison": true
+}

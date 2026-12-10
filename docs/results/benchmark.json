@@ -1,0 +1,289 @@
+{
+  "at": "2026-12-09T14:54:59.929Z",
+  "environment": {
+    "node": "v26.7.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M5",
+    "memoryBytes": 25769803776,
+    "mysql": "8.4.13"
+  },
+  "status": {
+    "sites": [
+      {
+        "site": 1,
+        "online": true,
+        "host": "127.0.0.1",
+        "port": 13306,
+        "database": "ddbs",
+        "tables": [
+          {
+            "name": "articles",
+            "estimatedRows": 4550,
+            "bytes": 1949696
+          },
+          {
+            "name": "be_read",
+            "estimatedRows": 3951,
+            "bytes": 7995392
+          },
+          {
+            "name": "be_read_stage",
+            "estimatedRows": 4082,
+            "bytes": 7995392
+          },
+          {
+            "name": "control",
+            "estimatedRows": 1,
+            "bytes": 16384
+          },
+          {
+            "name": "popular_rank",
+            "estimatedRows": 117,
+            "bytes": 32768
+          },
+          {
+            "name": "popular_rank_stage",
+            "estimatedRows": 117,
+            "bytes": 32768
+          },
+          {
+            "name": "reads",
+            "estimatedRows": 562509,
+            "bytes": 117751808
+          },
+          {
+            "name": "users",
+            "estimatedRows": 6060,
+            "bytes": 2015232
+          }
+        ],
+        "counts": {
+          "users": 5957,
+          "articles": 4500,
+          "reads": 565705,
+          "be_read": 4500,
+          "popular_rank": 117
+        },
+        "measuredAt": "2026-12-09T14:54:59.928Z",
+        "counters": {
+          "Queries": 6772,
+          "Questions": 6105,
+          "Threads_connected": 2,
+          "Threads_running": 2,
+          "Uptime": 1392
+        },
+        "queriesPerSecond": null
+      },
+      {
+        "site": 2,
+        "online": true,
+        "host": "127.0.0.1",
+        "port": 13307,
+        "database": "ddbs",
+        "tables": [
+          {
+            "name": "articles",
+            "estimatedRows": 9779,
+            "bytes": 3342336
+          },
+          {
+            "name": "be_read",
+            "estimatedRows": 9037,
+            "bytes": 16465920
+          },
+          {
+            "name": "be_read_stage",
+            "estimatedRows": 9232,
+            "bytes": 16465920
+          },
+          {
+            "name": "control",
+            "estimatedRows": 1,
+            "bytes": 16384
+          },
+          {
+            "name": "popular_rank",
+            "estimatedRows": 22,
+            "bytes": 32768
+          },
+          {
+            "name": "popular_rank_stage",
+            "estimatedRows": 22,
+            "bytes": 32768
+          },
+          {
+            "name": "reads",
+            "estimatedRows": 431805,
+            "bytes": 95617024
+          },
+          {
+            "name": "users",
+            "estimatedRows": 4072,
+            "bytes": 1916928
+          }
+        ],
+        "counts": {
+          "users": 4043,
+          "articles": 10000,
+          "reads": 434295,
+          "be_read": 10000,
+          "popular_rank": 22
+        },
+        "measuredAt": "2026-12-09T14:54:59.922Z",
+        "counters": {
+          "Queries": 9713,
+          "Questions": 8953,
+          "Threads_connected": 2,
+          "Threads_running": 2,
+          "Uptime": 1392
+        },
+        "queriesPerSecond": null
+      }
+    ],
+    "logicalTotals": {
+      "users": 10000,
+      "articles": 10000,
+      "reads": 1000000,
+      "articleCopies": 14500
+    },
+    "analytics": {
+      "dirty": false,
+      "generation": "6e6e42f6-7185-4f18-b2a0-ff37252cd5a1",
+      "repairRequired": false,
+      "job": {
+        "type": "rebuild",
+        "counts": {
+          "reads": 1000000,
+          "users": 10000,
+          "articles": 10000
+        },
+        "status": "complete",
+        "startedAt": "2026-12-09T14:46:31.960Z",
+        "generation": "6e6e42f6-7185-4f18-b2a0-ff37252cd5a1",
+        "fingerprint": "1ff98cb8056707e9d9b0b334181f54aa86d5f114076a7ba28e73a2ab7f005302"
+      }
+    },
+    "elapsedMs": 38
+  },
+  "queryParameters": {
+    "uid": "0",
+    "limit": 25,
+    "cache": "one warm-up per workload; subsequent samples warm; no cache flush"
+  },
+  "indexed": {
+    "samplesMs": [
+      0.5027499999999918,
+      0.445083000000011,
+      0.42349999999999,
+      0.4111660000000086,
+      0.3975420000000156,
+      0.3875419999999963,
+      0.3605000000000018,
+      0.3930000000000007,
+      0.3639579999999967,
+      0.35249999999999204
+    ],
+    "medianMs": 0.3975420000000156,
+    "p95Ms": 0.5027499999999918
+  },
+  "scan": {
+    "samplesMs": [
+      103.825333,
+      105.86849999999993,
+      114.1327500000001,
+      115.17954099999997,
+      115.70012500000007,
+      115.648958,
+      115.01545900000008,
+      180.1785420000001,
+      122.24658400000021,
+      133.973209
+    ],
+    "medianMs": 115.648958,
+    "p95Ms": 180.1785420000001
+  },
+  "indexedPlan": [
+    {
+      "id": 1,
+      "select_type": "SIMPLE",
+      "table": "reads",
+      "partitions": null,
+      "type": "ref",
+      "possible_keys": "uid",
+      "key": "uid",
+      "key_len": "20",
+      "ref": "const",
+      "rows": 87,
+      "filtered": 100,
+      "Extra": "Backward index scan"
+    }
+  ],
+  "scanPlan": [
+    {
+      "id": 1,
+      "select_type": "SIMPLE",
+      "table": "reads",
+      "partitions": null,
+      "type": "index",
+      "possible_keys": null,
+      "key": "timestamp",
+      "key_len": "8",
+      "ref": null,
+      "rows": 25,
+      "filtered": 10,
+      "Extra": "Using where; Backward index scan"
+    }
+  ],
+  "localized": {
+    "samplesMs": [
+      0.4416249999999309,
+      0.4444170000001577,
+      0.4487500000000182,
+      0.4778329999999187,
+      0.6065409999998792,
+      1.1086249999998472,
+      0.7173749999999472,
+      0.5025829999999587,
+      0.5930839999998625,
+      0.8174160000000938
+    ],
+    "medianMs": 0.5930839999998625,
+    "p95Ms": 1.1086249999998472
+  },
+  "bothSites": {
+    "samplesMs": [
+      0.7778330000001006,
+      1.2096670000000813,
+      1.1708329999999023,
+      0.8224999999999909,
+      0.9557499999998527,
+      0.6472079999998641,
+      0.7239159999999174,
+      0.49212499999998727,
+      0.42591700000002675,
+      0.40099999999983993
+    ],
+    "medianMs": 0.7778330000001006,
+    "p95Ms": 1.2096670000000813
+  },
+  "loadSubsetRows": 1000,
+  "rowAtATime": {
+    "samplesMs": [
+      549.2960830000002,
+      520.2686669999998,
+      436.02712500000007
+    ],
+    "medianMs": 520.2686669999998,
+    "p95Ms": 549.2960830000002
+  },
+  "batched": {
+    "samplesMs": [
+      9.048333000000184,
+      7.998583000000053,
+      7.984332999999879
+    ],
+    "medianMs": 7.998583000000053,
+    "p95Ms": 9.048333000000184
+  }
+}

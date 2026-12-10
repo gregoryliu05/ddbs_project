@@ -1,0 +1,22 @@
+{
+  "generator": "genTable_mongoDB10G.py",
+  "generatorSha256": "57915765a22b1d1157a9f965743c91fe16256b3cf07b6dfd0eeb29ce494f8da4",
+  "seed": 42,
+  "users": 10000,
+  "articles": 10000,
+  "reads": 1000000,
+  "mediaFiles": 30496,
+  "mediaBytes": 16731574428,
+  "elapsedSeconds": 20.511768102645874,
+  "recordSha256": {
+    "user.dat": "88774bac6a1afb74a3765267c91656ed8b789ab066e86f68e516de8d7866ea4b",
+    "article.dat": "d93a8808a07f4914b2cdf2efee7630d5153934003ed620e1d6f88087966f0ce6",
+    "read.dat": "5acae5de70030c87ed27fa0ad08db6b0376f0696f3ad9ebb8fc95d0e6a0fd65a"
+  },
+  "adaptations": [
+    "removed verified-unused numpy/PIL imports",
+    "configured record counts",
+    "seeded random",
+    "sorted input directory listings"
+  ]
+}
